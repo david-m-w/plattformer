@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
-from flask_socketio import SocketIO, emit
-import ransom as r
+from flask_socketio import SocketIO, emit, disconnect
+#import random as r
 #from hashlib import sha256
 import os
 
@@ -15,16 +15,41 @@ def index():
 
 @socketio.on('connect')
 def user_connected(data):
-    if data.action = "create_user":
-        users = os.listdir("./users")
-        if data.username in users:
-            emit("user already exists")
-            socket.shutdown()
-        if len(data.hashed_password) != 64:
-            emit("password hash is not 64 digits")
-            socket.shutdown()
-        user_file = open(data.username, "x")
-        user_file.write(data.hashed_password)
+    match data.action:
+        case "create_user":
+            users = os.listdir("./users")
+            if data.username in users:
+                emit("user already exists")
+                disconnect()
+            if len(data.hashed_password) != 64:
+                emit("password hash is not 64 digits")
+                disconnect()
+            user_file = open(data.username, "x")
+            user_file.write(data.hashed_password)
+        
+        case "login":
+            user_name = data.username
+            
+            """
+            the above system need to bee checked agian:
+            requirements:
+            never send the plaintext password
+            never log in with the same data (if i were to cach one of your packets, i shouldnt be abel to log in with it anymore)
+            
+            idea:
+            acc creation: send a hash of (password+timestamp)
+            login: send a hash of (password+timestamp)
+            somehow check if these two hashes had the same base string.
+            
+            info:
+            timestamp will always have the same lenth
+            len(str(int(t.time())))
+            is always 10
+            will be for a looong tiiiiiiiime
+            so  basically forever
+            """
+            
+            
 
 @socketio.on('client_keypress')
 def handle_keypress(data):
